@@ -1,5 +1,7 @@
 package main
 
+import "strings"
+
 func opsRules03() []OpsRule {
 	return []OpsRule{
 		opsRule0301(),
@@ -125,6 +127,17 @@ func opsRule0308() OpsRule {
 	}
 }
 
+// opsRuleHit 判断记录是否命中规则：记录必须携带规则要求的全部标签，
+// 且每个标签值非空。任一缺失或为空即视为未命中。
 func opsRuleHit(rule OpsRule, record OpsRecord) bool {
+	labels := record.Labels
+	if labels == nil {
+		return len(rule.RequiredLabels) == 0
+	}
+	for _, key := range rule.RequiredLabels {
+		if strings.TrimSpace(labels[key]) == "" {
+			return false
+		}
+	}
 	return true
 }

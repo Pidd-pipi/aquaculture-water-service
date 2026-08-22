@@ -125,6 +125,8 @@ func opsRule0408() OpsRule {
 	}
 }
 
+// opsReportGroups 返回纳入运维报表的规则组集合，按固定顺序排列，
+// 共 3 组 × 8 条 = 24 条规则，保证统计结果不会少一组。
 func opsReportGroups() [][]OpsRule {
-	return [][]OpsRule{opsRules03()}
+	return [][]OpsRule{opsRules01(), opsRules02(), opsRules03()}
 }
