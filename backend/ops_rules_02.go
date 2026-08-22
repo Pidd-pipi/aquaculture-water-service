@@ -1,21 +1,16 @@
 package main
 
-var opsRulePool02 []OpsRule
-
 func opsRules02() []OpsRule {
-	if opsRulePool02 == nil {
-		opsRulePool02 = []OpsRule{
-			opsRule0201(),
-			opsRule0202(),
-			opsRule0203(),
-			opsRule0204(),
-			opsRule0205(),
-			opsRule0206(),
-			opsRule0207(),
-			opsRule0208(),
-		}
+	return []OpsRule{
+		opsRule0201(),
+		opsRule0202(),
+		opsRule0203(),
+		opsRule0204(),
+		opsRule0205(),
+		opsRule0206(),
+		opsRule0207(),
+		opsRule0208(),
 	}
-	return opsRulePool02
 }
 
 func opsRule0201() OpsRule {

@@ -139,7 +139,7 @@ func opsRules() []OpsRule {
 }
 
 func opsFilterRules(all []OpsRule, severity OpsPriority) []OpsRule {
-	out := all[:0]
+	out := make([]OpsRule, 0, len(all))
 	for _, rule := range all {
 		if rule.Severity == severity {
 			out = append(out, rule)
@@ -149,7 +149,7 @@ func opsFilterRules(all []OpsRule, severity OpsPriority) []OpsRule {
 }
 
 func opsRuleSummary(rules []OpsRule) []OpsRule {
-	out := rules[:0]
+	out := make([]OpsRule, 0, len(rules))
 	seen := map[string]bool{}
 	for _, rule := range rules {
 		if !seen[rule.Code] {
