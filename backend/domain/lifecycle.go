@@ -19,9 +19,10 @@ const (
 
 var pondTransitionTable = map[PondState]map[PondState]bool{
 	PondStateMonitoring: {PondStateAttention: true, PondStateStable: true},
-	PondStateAttention:  {},
+	PondStateAttention:  {PondStateRecovery: true},
 	PondStateRecovery:   {PondStateStable: true, PondStateAttention: true},
-	PondStateStable:     {PondStateAttention: true},
+	// stable is terminal: once water quality is stable it must not regress.
+	PondStateStable: {},
 }
 
 // PondLifecycle 负责池塘水质状态迁移校验。
@@ -45,14 +46,19 @@ func (l *PondLifecycle) Apply(pond *Pond, to PondState) error {
 	return nil
 }
 
-// LifecycleTarget 根据干预动作给出期望到达的池塘状态。
-func LifecycleTarget(action string) PondState {
+// LifecycleTarget resolves the target state an intervention action drives a pond
+// toward, given its current state. ok reports whether the action is permitted
+// from the current state; when ok is false the caller must reject the request
+// rather than transition the pond.
+func LifecycleTarget(current PondState, action string) (target PondState, ok bool) {
 	switch action {
+	case "aerate":
+		return PondStateRecovery, current == PondStateAttention
 	case "exchange":
-		return PondStateAttention
+		return PondStateStable, current == PondStateRecovery
 	case "isolate":
-		return PondStateStable
+		return PondStateAttention, current == PondStateRecovery
 	default:
-		return PondStateStable
+		return PondStateStable, false
 	}
 }

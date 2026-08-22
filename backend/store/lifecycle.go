@@ -10,6 +10,5 @@ func (s *Store) Transition(id string, target domain.PondState) error {
 	if !ok {
 		return domain.ErrPondNotFound
 	}
-	pond.WaterState = string(target)
-	return nil
+	return domain.NewPondLifecycle().Apply(pond, target)
 }

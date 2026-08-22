@@ -39,7 +39,8 @@ func intervene(s *store.Store) http.HandlerFunc {
 			errorJSON(w, status, err.Error())
 			return
 		}
-		_ = s.Transition(pondID(r.URL.Path), domain.LifecycleTarget(input.Action))
+		// The pond state was advanced through the lifecycle machine inside
+		// Intervene; do not apply a second, validation-bypassing transition here.
 		jsonResponse(w, 200, map[string]string{"status": "intervention-recorded", "pondID": pondID(r.URL.Path), "action": input.Action})
 	}
 }
