@@ -20,8 +20,14 @@ func newOpsStore(seed []OpsRecord) *OpsStore {
 	return s
 }
 func (s *OpsStore) Get(ctx context.Context, id string) (OpsRecord, error) {
+	if err := ctxErr(ctx); err != nil {
+		return OpsRecord{}, err
+	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	if err := ctxErr(ctx); err != nil {
+		return OpsRecord{}, err
+	}
 	item, ok := s.items[id]
 	if !ok {
 		return OpsRecord{}, ErrOpsNotFound
@@ -29,8 +35,14 @@ func (s *OpsStore) Get(ctx context.Context, id string) (OpsRecord, error) {
 	return item.Clone(), nil
 }
 func (s *OpsStore) List(ctx context.Context) ([]OpsRecord, error) {
+	if err := ctxErr(ctx); err != nil {
+		return nil, err
+	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	if err := ctxErr(ctx); err != nil {
+		return nil, err
+	}
 	out := make([]OpsRecord, 0, len(s.items))
 	for _, item := range s.items {
 		out = append(out, item.Clone())
@@ -39,8 +51,14 @@ func (s *OpsStore) List(ctx context.Context) ([]OpsRecord, error) {
 	return out, nil
 }
 func (s *OpsStore) Put(ctx context.Context, item OpsRecord) error {
+	if err := ctxErr(ctx); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctxErr(ctx); err != nil {
+		return err
+	}
 	if _, ok := s.items[item.ID]; ok {
 		return ErrOpsConflict
 	}
@@ -48,8 +66,14 @@ func (s *OpsStore) Put(ctx context.Context, item OpsRecord) error {
 	return nil
 }
 func (s *OpsStore) Update(ctx context.Context, item OpsRecord, expected int) error {
+	if err := ctxErr(ctx); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctxErr(ctx); err != nil {
+		return err
+	}
 	current, ok := s.items[item.ID]
 	if !ok {
 		return ErrOpsNotFound
@@ -63,8 +87,14 @@ func (s *OpsStore) Update(ctx context.Context, item OpsRecord, expected int) err
 	return nil
 }
 func (s *OpsStore) Delete(ctx context.Context, id string) error {
+	if err := ctxErr(ctx); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctxErr(ctx); err != nil {
+		return err
+	}
 	if _, ok := s.items[id]; !ok {
 		return ErrOpsNotFound
 	}
@@ -72,3 +102,12 @@ func (s *OpsStore) Delete(ctx context.Context, id string) error {
 	return nil
 }
 func (s *OpsStore) Count() int { s.mu.RLock(); defer s.mu.RUnlock(); return len(s.items) }
+
+// ctxErr surfaces context cancellation/deadline so callers stop work promptly.
+// Returns nil for a nil context so legacy callers are unaffected.
+func ctxErr(ctx context.Context) error {
+	if ctx == nil {
+		return nil
+	}
+	return ctx.Err()
+}
