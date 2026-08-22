@@ -61,5 +61,15 @@ func opsNoStore(w http.ResponseWriter)    { w.Header().Set("Cache-Control", "no-
 func opsRequestID(r *http.Request) string { return r.Header.Get("X-Request-ID") }
 
 func opsErrorStatus(err error) int {
+	switch {
+	case opsIsNotFound(err):
+		return http.StatusNotFound
+	case opsIsConflict(err), opsIsTransition(err):
+		return http.StatusConflict
+	case opsIsInvalid(err):
+		return http.StatusBadRequest
+	case opsIsPolicy(err):
+		return http.StatusForbidden
+	}
 	return http.StatusInternalServerError
 }

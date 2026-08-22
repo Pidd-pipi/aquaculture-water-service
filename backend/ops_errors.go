@@ -26,17 +26,33 @@ func (e *OpsError) Error() string {
 	return fmt.Sprintf("%s: %s: %v", e.Code, e.Operation, e.Cause)
 }
 func (e *OpsError) Unwrap() error { return e.Cause }
+
+// wrapOps returns an *OpsError that preserves the cause in the error chain
+// so callers can use errors.Is / errors.As to classify the failure by its
+// underlying sentinel rather than losing it inside a formatted string.
 func wrapOps(code, operation string, cause error) error {
-	return fmt.Errorf("%s: %s: %v", code, operation, cause)
+	return &OpsError{Code: code, Operation: operation, Cause: cause}
 }
+
+// opsCode classifies an error by its underlying sentinel so each failure
+// category carries a stable, loggable code instead of collapsing to
+// "internal" for everything.
 func opsCode(err error) string {
-	var typed *OpsError
-	if errors.As(err, &typed) {
-		return typed.Code
+	switch {
+	case errors.Is(err, ErrOpsNotFound):
+		return "not_found"
+	case errors.Is(err, ErrOpsConflict):
+		return "conflict"
+	case errors.Is(err, ErrOpsInvalid):
+		return "invalid"
+	case errors.Is(err, ErrOpsTransition):
+		return "transition"
+	case errors.Is(err, ErrOpsPolicy):
+		return "policy"
 	}
 	return "internal"
 }
-func opsIsNotFound(err error) bool   { return false }
+func opsIsNotFound(err error) bool   { return errors.Is(err, ErrOpsNotFound) }
 func opsIsConflict(err error) bool   { return errors.Is(err, ErrOpsConflict) }
 func opsIsInvalid(err error) bool    { return errors.Is(err, ErrOpsInvalid) }
 func opsIsTransition(err error) bool { return errors.Is(err, ErrOpsTransition) }
