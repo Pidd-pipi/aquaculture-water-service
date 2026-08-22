@@ -22,10 +22,14 @@ func New() *Store {
 	return &Store{ponds: ponds}
 }
 
+func NewEmpty() *Store {
+	return &Store{}
+}
+
 func (s *Store) List() []domain.Pond {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	result := make([]domain.Pond, 0, len(s.ponds))
+	var result []domain.Pond
 	for _, pond := range s.ponds {
 		result = append(result, *pond)
 	}
@@ -40,4 +44,11 @@ func (s *Store) Intervene(id, action string) error {
 		return domain.ErrPondNotFound
 	}
 	return domain.ApplyIntervention(pond, action)
+}
+
+func (s *Store) CreatePond(pond *domain.Pond) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.ponds[pond.ID] = pond
+	return nil
 }
