@@ -124,3 +124,11 @@ func opsRule0908() OpsRule {
 		Terminal:       true,
 	}
 }
+
+func opsRuleSubset(rules []OpsRule, codes []string) []OpsRule {
+	n := len(codes)
+	if n > len(rules) {
+		n = len(rules)
+	}
+	return rules[:n]
+}

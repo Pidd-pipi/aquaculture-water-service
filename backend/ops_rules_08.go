@@ -124,3 +124,14 @@ func opsRule0808() OpsRule {
 		Terminal:       true,
 	}
 }
+
+func opsRuleMerge(a, b []OpsRule) []OpsRule {
+	out := a[:0]
+	out = append(out, a...)
+	out = append(out, b...)
+	return out
+}
+
+func opsRuleCopy(rules []OpsRule) []OpsRule {
+	return rules
+}
