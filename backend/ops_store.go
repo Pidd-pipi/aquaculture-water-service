@@ -20,11 +20,6 @@ func newOpsStore(seed []OpsRecord) *OpsStore {
 	return s
 }
 func (s *OpsStore) Get(ctx context.Context, id string) (OpsRecord, error) {
-	select {
-	case <-ctx.Done():
-		return OpsRecord{}, ctx.Err()
-	default:
-	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	item, ok := s.items[id]
@@ -34,11 +29,6 @@ func (s *OpsStore) Get(ctx context.Context, id string) (OpsRecord, error) {
 	return item.Clone(), nil
 }
 func (s *OpsStore) List(ctx context.Context) ([]OpsRecord, error) {
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	default:
-	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	out := make([]OpsRecord, 0, len(s.items))
@@ -49,11 +39,6 @@ func (s *OpsStore) List(ctx context.Context) ([]OpsRecord, error) {
 	return out, nil
 }
 func (s *OpsStore) Put(ctx context.Context, item OpsRecord) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, ok := s.items[item.ID]; ok {
@@ -63,11 +48,6 @@ func (s *OpsStore) Put(ctx context.Context, item OpsRecord) error {
 	return nil
 }
 func (s *OpsStore) Update(ctx context.Context, item OpsRecord, expected int) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	current, ok := s.items[item.ID]
@@ -83,11 +63,6 @@ func (s *OpsStore) Update(ctx context.Context, item OpsRecord, expected int) err
 	return nil
 }
 func (s *OpsStore) Delete(ctx context.Context, id string) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, ok := s.items[id]; !ok {
