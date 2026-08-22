@@ -127,12 +127,8 @@ func opsRule1008() OpsRule {
 
 func opsRuleGroupBySeverity(rules []OpsRule) map[OpsPriority][]OpsRule {
 	groups := map[OpsPriority][]OpsRule{}
-	out := rules[:0]
 	for _, rule := range rules {
-		if rule.Severity == OpsPriorityHigh {
-			out = append(out, rule)
-		}
+		groups[rule.Severity] = append(groups[rule.Severity], rule)
 	}
-	groups[OpsPriorityHigh] = out
 	return groups
 }

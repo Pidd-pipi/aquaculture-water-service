@@ -126,12 +126,26 @@ func opsRule0808() OpsRule {
 }
 
 func opsRuleMerge(a, b []OpsRule) []OpsRule {
-	out := a[:0]
+	out := make([]OpsRule, 0, len(a)+len(b))
 	out = append(out, a...)
 	out = append(out, b...)
 	return out
 }
 
 func opsRuleCopy(rules []OpsRule) []OpsRule {
-	return rules
+	out := make([]OpsRule, len(rules))
+	for i := range rules {
+		out[i] = rules[i]
+		out[i].RequiredLabels = opsRuleCopyLabels(rules[i].RequiredLabels)
+	}
+	return out
+}
+
+func opsRuleCopyLabels(labels []string) []string {
+	if labels == nil {
+		return nil
+	}
+	out := make([]string, len(labels))
+	copy(out, labels)
+	return out
 }

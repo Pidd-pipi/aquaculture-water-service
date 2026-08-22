@@ -126,9 +126,16 @@ func opsRule0908() OpsRule {
 }
 
 func opsRuleSubset(rules []OpsRule, codes []string) []OpsRule {
-	n := len(codes)
-	if n > len(rules) {
-		n = len(rules)
+	out := make([]OpsRule, 0, len(codes))
+	for _, code := range codes {
+		for _, rule := range rules {
+			if rule.Code != code {
+				continue
+			}
+			rule.RequiredLabels = opsRuleCopyLabels(rule.RequiredLabels)
+			out = append(out, rule)
+			break
+		}
 	}
-	return rules[:n]
+	return out
 }
