@@ -59,3 +59,7 @@ func opsActorFromRequest(r *http.Request) string {
 }
 func opsNoStore(w http.ResponseWriter)    { w.Header().Set("Cache-Control", "no-store") }
 func opsRequestID(r *http.Request) string { return r.Header.Get("X-Request-ID") }
+
+func opsErrorStatus(err error) int {
+	return http.StatusInternalServerError
+}

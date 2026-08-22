@@ -27,29 +27,16 @@ func (e *OpsError) Error() string {
 }
 func (e *OpsError) Unwrap() error { return e.Cause }
 func wrapOps(code, operation string, cause error) error {
-	return &OpsError{Code: code, Operation: operation, Cause: cause}
+	return fmt.Errorf("%s: %s: %v", code, operation, cause)
 }
 func opsCode(err error) string {
 	var typed *OpsError
 	if errors.As(err, &typed) {
 		return typed.Code
 	}
-	switch {
-	case errors.Is(err, ErrOpsNotFound):
-		return "not_found"
-	case errors.Is(err, ErrOpsConflict):
-		return "conflict"
-	case errors.Is(err, ErrOpsInvalid):
-		return "invalid"
-	case errors.Is(err, ErrOpsTransition):
-		return "transition"
-	case errors.Is(err, ErrOpsPolicy):
-		return "policy"
-	default:
-		return "internal"
-	}
+	return "internal"
 }
-func opsIsNotFound(err error) bool   { return errors.Is(err, ErrOpsNotFound) }
+func opsIsNotFound(err error) bool   { return false }
 func opsIsConflict(err error) bool   { return errors.Is(err, ErrOpsConflict) }
 func opsIsInvalid(err error) bool    { return errors.Is(err, ErrOpsInvalid) }
 func opsIsTransition(err error) bool { return errors.Is(err, ErrOpsTransition) }
