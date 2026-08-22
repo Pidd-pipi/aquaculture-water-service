@@ -39,6 +39,7 @@ func intervene(s *store.Store) http.HandlerFunc {
 			errorJSON(w, status, err.Error())
 			return
 		}
+		_ = s.Transition(pondID(r.URL.Path), domain.LifecycleTarget(input.Action))
 		jsonResponse(w, 200, map[string]string{"status": "intervention-recorded", "pondID": pondID(r.URL.Path), "action": input.Action})
 	}
 }
