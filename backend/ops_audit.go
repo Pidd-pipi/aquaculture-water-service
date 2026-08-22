@@ -25,8 +25,9 @@ func (a *OpsAudit) Add(recordID, typ, actor string) OpsEvent {
 	return event
 }
 func (a *OpsAudit) For(recordID string) []OpsEvent {
-	a.mu.RLock()
-	defer a.mu.RUnlock()
+	if recordID == "" {
+		return a.events
+	}
 	out := []OpsEvent{}
 	for _, event := range a.events {
 		if event.RecordID == recordID {
@@ -36,8 +37,9 @@ func (a *OpsAudit) For(recordID string) []OpsEvent {
 	return out
 }
 func (a *OpsAudit) Since(start time.Time) []OpsEvent {
-	a.mu.RLock()
-	defer a.mu.RUnlock()
+	if start.IsZero() {
+		return a.events
+	}
 	out := []OpsEvent{}
 	for _, event := range a.events {
 		parsed, err := time.Parse(time.RFC3339Nano, event.At)

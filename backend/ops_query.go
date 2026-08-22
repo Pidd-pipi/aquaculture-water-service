@@ -1,6 +1,10 @@
 package main
 
-import "strings"
+import (
+	"sort"
+	"strings"
+	"sync"
+)
 
 func opsMatch(item OpsRecord, query OpsQuery) bool {
 	if query.Subject != "" && !strings.Contains(strings.ToLower(item.Subject), strings.ToLower(query.Subject)) {
@@ -63,4 +67,35 @@ func opsLastID(p OpsPage) string {
 		return ""
 	}
 	return p.Items[len(p.Items)-1].ID
+}
+
+func opsParallelFilter(items []OpsRecord, q OpsQuery, workers int) []OpsRecord {
+	if workers < 1 {
+		workers = 1
+	}
+	chunkSize := (len(items) + workers - 1) / workers
+	out := []OpsRecord{}
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		start := w * chunkSize
+		end := start + chunkSize
+		if end > len(items) {
+			end = len(items)
+		}
+		if start >= end {
+			continue
+		}
+		go func(start, end int) {
+			wg.Add(1)
+			defer wg.Done()
+			for _, item := range items[start:end] {
+				if opsMatch(item, q) {
+					out = append(out, item)
+				}
+			}
+		}(start, end)
+	}
+	wg.Wait()
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out
 }

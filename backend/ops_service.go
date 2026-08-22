@@ -104,3 +104,15 @@ func (s *OpsService) Snapshot() OpsSnapshot {
 func (s *OpsService) Domain() string { return opsDomainName }
 func (s *OpsService) Count() int     { return s.store.Count() }
 func timeNowOps() string             { return time.Now().UTC().Format(time.RFC3339Nano) }
+
+func (s *OpsService) SearchParallel(ctx context.Context, q OpsQuery, workers int) (OpsPage, error) {
+	items, err := s.store.List(ctx)
+	if err != nil {
+		return OpsPage{}, err
+	}
+	filtered := opsParallelFilter(items, q, workers)
+	sortOpsRecords(items)
+	q = opsQueryDefaults(q)
+	start, end := opsBounds(len(filtered), q.Page, q.PageSize)
+	return OpsPage{Items: filtered[start:end], Page: q.Page, PageSize: q.PageSize, Total: len(filtered), HasNext: end < len(filtered)}, nil
+}
