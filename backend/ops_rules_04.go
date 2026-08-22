@@ -124,3 +124,7 @@ func opsRule0408() OpsRule {
 		Terminal:       true,
 	}
 }
+
+func opsReportGroups() [][]OpsRule {
+	return [][]OpsRule{opsRules03()}
+}

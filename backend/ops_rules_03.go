@@ -124,3 +124,7 @@ func opsRule0308() OpsRule {
 		Terminal:       true,
 	}
 }
+
+func opsRuleHit(rule OpsRule, record OpsRecord) bool {
+	return true
+}
