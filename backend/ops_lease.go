@@ -36,9 +36,18 @@ func (p *OpsLeasePool) Acquire() (*OpsLease, error) {
 	return &OpsLease{pool: p}, nil
 }
 
+// Release 归还一个租约，使池中额度可被再次占用。多次调用同一租约是安全的：
+// 仅第一次归还会扣减已用计数，后续调用为空操作。
 func (l *OpsLease) Release() {
+	if l == nil || l.pool == nil {
+		return
+	}
 	l.pool.mu.Lock()
 	defer l.pool.mu.Unlock()
+	if l.pool == nil {
+		return
+	}
+	l.pool.used--
 	l.pool = nil
 }
 

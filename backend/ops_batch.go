@@ -22,10 +22,12 @@ func (b *OpsBatchService) ApplyBatch(ctx context.Context, records []OpsRecord, t
 		if err != nil {
 			return updated, err
 		}
-		defer lease.Release()
-		rec, err := b.commitOne(ctx, record, target, actor)
-		if err != nil {
-			return updated, err
+		// 每条记录处理完立即归还租约，而不是用 defer 推迟到函数返回：
+		// defer 在循环中会累积到函数结束才执行，导致池中额度无法被复用，量大时很快耗尽。
+		rec, commitErr := b.commitOne(ctx, record, target, actor)
+		lease.Release()
+		if commitErr != nil {
+			return updated, commitErr
 		}
 		updated = append(updated, rec)
 	}
@@ -37,20 +39,20 @@ func (b *OpsBatchService) ApplySingle(ctx context.Context, record OpsRecord, tar
 	if err != nil {
 		return OpsRecord{}, err
 	}
-	rec, err := b.commitOne(ctx, record, target, actor)
-	if err != nil {
-		return OpsRecord{}, err
-	}
+	rec, commitErr := b.commitOne(ctx, record, target, actor)
 	lease.Release()
+	if commitErr != nil {
+		return OpsRecord{}, commitErr
+	}
 	return rec, nil
 }
 
-func (b *OpsBatchService) commitOne(ctx context.Context, record OpsRecord, target OpsStatus, actor string) (rec OpsRecord, err error) {
-	rec, err = b.service.Transition(ctx, record.ID, record.Revision, target, actor)
-	defer func() {
-		if err != nil {
-			err = fmt.Errorf("%w: commit failed", ErrOpsPolicy)
-		}
-	}()
-	return rec, err
+func (b *OpsBatchService) commitOne(ctx context.Context, record OpsRecord, target OpsStatus, actor string) (OpsRecord, error) {
+	rec, err := b.service.Transition(ctx, record.ID, record.Revision, target, actor)
+	if err != nil {
+		// 保留原始错误链（如 ErrOpsTransition / ErrOpsConflict），仅追加上下文，
+		// 不要用 ErrOpsPolicy 覆盖，否则上层无法按类型识别真正的失败原因。
+		return OpsRecord{}, fmt.Errorf("commit failed: %w", err)
+	}
+	return rec, nil
 }
