@@ -1,7 +1,6 @@
 package main
 
 import (
-	"sort"
 	"strings"
 	"sync"
 )
@@ -73,8 +72,11 @@ func opsParallelFilter(items []OpsRecord, q OpsQuery, workers int) []OpsRecord {
 	if workers < 1 {
 		workers = 1
 	}
+	if len(items) == 0 {
+		return []OpsRecord{}
+	}
 	chunkSize := (len(items) + workers - 1) / workers
-	out := []OpsRecord{}
+	local := make([][]OpsRecord, workers)
 	var wg sync.WaitGroup
 	for w := 0; w < workers; w++ {
 		start := w * chunkSize
@@ -85,17 +87,27 @@ func opsParallelFilter(items []OpsRecord, q OpsQuery, workers int) []OpsRecord {
 		if start >= end {
 			continue
 		}
-		go func(start, end int) {
-			wg.Add(1)
+		wg.Add(1)
+		go func(idx, start, end int) {
 			defer wg.Done()
+			buf := make([]OpsRecord, 0, end-start)
 			for _, item := range items[start:end] {
 				if opsMatch(item, q) {
-					out = append(out, item)
+					buf = append(buf, item)
 				}
 			}
-		}(start, end)
+			local[idx] = buf
+		}(w, start, end)
 	}
 	wg.Wait()
-	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	total := 0
+	for _, buf := range local {
+		total += len(buf)
+	}
+	out := make([]OpsRecord, 0, total)
+	for _, buf := range local {
+		out = append(out, buf...)
+	}
+	sortOpsRecords(out)
 	return out
 }
