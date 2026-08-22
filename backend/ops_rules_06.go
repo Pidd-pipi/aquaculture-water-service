@@ -1,5 +1,10 @@
 package main
 
+import (
+	"errors"
+	"fmt"
+)
+
 func opsRules06() []OpsRule {
 	return []OpsRule{
 		opsRule0601(),
@@ -123,4 +128,15 @@ func opsRule0608() OpsRule {
 		RequiredLabels: labels,
 		Terminal:       true,
 	}
+}
+
+var ErrOpsRuleViolation = errors.New("ops rule violation")
+
+func opsRuleViolation(rule OpsRule, record OpsRecord) error {
+	for _, label := range rule.RequiredLabels {
+		if _, ok := record.Labels[label]; !ok {
+			return fmt.Errorf("%s: rule %s requires label %s", ErrOpsRuleViolation, rule.Code, label)
+		}
+	}
+	return nil
 }

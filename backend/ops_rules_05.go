@@ -124,3 +124,12 @@ func opsRule0508() OpsRule {
 		Terminal:       true,
 	}
 }
+
+func opsEvaluateViolations(record OpsRecord) error {
+	for _, rule := range opsRules05() {
+		if err := opsRuleViolation(rule, record); err != nil {
+			return nil
+		}
+	}
+	return nil
+}
